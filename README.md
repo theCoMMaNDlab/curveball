@@ -2,7 +2,7 @@ Curveball
 
 Pipeline for quantitative analysis of cortical surface meshes from Freesurfer ({h}.pial / {h}.white).
 
-Computes:
+Computes (on the pial and the white surface, or the pial surface only with --pial-only):
 - Cortical thickness
 - Sulcal depth (standard + shrunken alpha surface)
 - Mean & Gaussian curvature
@@ -91,7 +91,11 @@ python curveball.py
 Or single subject:
 python curveball.py /your/base/folder/Subject001
 
+Pial surface only (as in v2.0, about half the run time):
+python curveball.py /your/base/folder/Subject001 --pial-only
+
 Outputs go into each subject’s surf/ folder (.asc files for thickness, curvatures, sulc, ICI/FI, CVD, ratios, etc.).
+White-surface files are named {h}.white.*.asc; pial files keep their v2.0 names.
 
 Runtime Estimate
 ~20-25 minutes per hemisphere on a typical laptop (decimated ~40k vertex mesh).

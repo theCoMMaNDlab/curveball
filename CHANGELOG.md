@@ -69,6 +69,14 @@ On the template, among the 10% of vertices closest to the alpha surface (gyral c
 
 - mesh_pial_white.py no longer saves the input .vtk files back over themselves.
 
+### White surface
+
+- coords_nodes.py, neighbor_info.py, Gaussian_curvature.py, mean_curvature.py, k1_k2_SI_CVD.py, ICI_FI_area.py and t_ratio.py take a surf argument ('pial' by default), and curveball.py runs them on the white surface as well as the pial surface.
+- New files per hemisphere: {h}.white.neighbor.asc, {h}.white.K.asc, {h}.white.area.asc, {h}.white.H.asc, {h}.white.k1.asc, {h}.white.k2.asc, {h}.white.SI.asc, {h}.white.cvd.asc, {h}.white.ICI.FI.asc and {h}.white.thickness.ratio.asc.
+- cort_thick.py also writes {h}.white.thickness.asc, thickness at the white vertices, with the formula that v2.0 kept as a comment.
+- The pial files keep their names and their values. Smoothing still runs on pial thickness only ({h}.thickness.w2.asc).
+- The surface metric stages take about twice as long. `--pial-only` runs them on the pial surface only, as v2.0 did.
+
 ## v2.0 - Curvedness addition and Major Optimization - June 2026
 
 This release delivers two improvements: a dramatic speedup of the slowest script in the pipeline (`neighbor_info.py`) and the addition of curvedness (CVD) computation. Minor fixes improve portability, robustness, and clarity for new users.
