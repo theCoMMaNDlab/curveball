@@ -9,9 +9,15 @@ calculate the cortical thickness for each hemisphere.
 Returns: 
 --------
 {h}.thickness.asc (at the pial vertices) and {h}.white.thickness.asc (at the white vertices) for each hemisphere
+
+With compute_paired=True, also {h}.pial.thickness.paired.asc and {h}.white.thickness.paired.asc: the
+distance between the pial and white vertices of the same index. That is only meaningful when the two
+surfaces share vertex indexing, as FreeSurfer surfaces do without decimation (recipe 'none'), so it is
+written only if the vertex counts are equal and at least 5% of pial vertices have the white vertex of
+the same index as their nearest white vertex. Otherwise it is skipped with a message.
 """
 
-def cort_thick(subjects_dir, subject, hemi):
+def cort_thick(subjects_dir, subject, hemi, compute_paired=False):
     import numpy as np
     from scipy.spatial import KDTree
     import pyvista as pv
@@ -51,6 +57,21 @@ def cort_thick(subjects_dir, subject, hemi):
     
     outputs = [('{h}.thickness.asc', mesh_pial.points, t_ave),
                ('{h}.white.thickness.asc', mesh_white.points, t_ave_white)]
+    
+    if compute_paired:
+        if len(pial_points) != len(white_points):
+            print(f"  [cort_thick] {hemi}: paired thickness skipped, pial has {len(pial_points)} vertices "
+                  f"and white has {len(white_points)}")
+        else:
+            # about 1/N if the indexing of the two surfaces is unrelated
+            same_index = np.mean(idx1 == np.arange(len(pial_points)))
+            if same_index < 0.05:
+                print(f"  [cort_thick] {hemi}: paired thickness skipped, only {same_index:.1%} of pial vertices "
+                      f"have the same-index white vertex as their nearest, so the indexing does not correspond")
+            else:
+                paired = np.linalg.norm(np.asarray(pial_points) - np.asarray(white_points), axis=1)
+                outputs += [('{h}.pial.thickness.paired.asc', mesh_pial.points, paired),
+                            ('{h}.white.thickness.paired.asc', mesh_white.points, paired)]
     
     for name, points, values in outputs:
         # Fixed path
