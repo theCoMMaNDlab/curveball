@@ -11,6 +11,9 @@ Returns:
    k2: 2nd principal curvature at each vertex saved to {h}.pial.k2.asc file
    SI: Shape index at each vertex saved to {h}.pial.SI.asc file
    CVD: Curvedness at each vertex saved to {h}.pial.cvd.asc file
+
+Sign convention: H, k1 and k2 are negative where the surface is convex (gyral crowns)
+and positive where it is concave (sulcal fundi). SI is the opposite: +1 for a cap, -1 for a cup.
 """
 
 def k1_k2_SI_CVD(x, y, z, subjects_dir, subject, hemi):
@@ -72,7 +75,7 @@ def k1_k2_SI_CVD(x, y, z, subjects_dir, subject, hemi):
             SI[i] = 0
         else: 
             try: 
-                SI[i] = (2/np.pi) * np.arctan2((k1[i] + k2[i]), denom_term) # chnaged to arctan2 to consider quadrants
+                SI[i] = -(2/np.pi) * np.arctan2((k1[i] + k2[i]), denom_term) # convex (k1, k2 < 0) gives SI > 0
             except Warning: 
                 print(f'Warning: Calculating shape index from principal curvatures k1={k1[i]}, k2={k2[i]} for subject {subject}, hemi {hemi}')
                 
