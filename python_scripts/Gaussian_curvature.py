@@ -32,12 +32,12 @@ def Gaussian_curvature(x, y, z, subjects_dir, subject, hemi):
     max_nb = int(max(nb)) # max neighbors
     
     # Check for bad vertices due to bad connectivity of the mesh at that vertex
-    skip_vertex = np.array([])
+    skip_vertex = set()
     
     for i in range(len(ndl)):
         le = int(nb[i]-2)
         if ndl[i, le+1] != ndl[i, 1] or nb[i] <= 3: # checks if loop is closed and if there are at least 3 vertices to make a triangle loop
-            skip_vertex = np.append(skip_vertex, i) 
+            skip_vertex.add(i)
     
     # Euclidean distance of each neighbor from the main vertex
     dist_from_vertex = np.zeros((len(x), max_nb))

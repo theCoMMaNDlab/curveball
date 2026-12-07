@@ -34,12 +34,12 @@ def mean_curvature(x, y, z, subjects_dir, subject, hemi):
     max_nb = int(max(nb))
     
     # Check for bad vertices due to bad connectivity of the mesh at that vertex
-    skip_vertex = np.array([])
+    skip_vertex = set()
     
     for i in range(len(ndl)):
         le = int(nb[i]-2)
         if ndl[i, le+1] != ndl[i, 1] or nb[i] <= 3:
-            skip_vertex = np.append(skip_vertex, i) 
+            skip_vertex.add(i)
     
     h_tri = np.zeros((len(x), max_nb))
 
