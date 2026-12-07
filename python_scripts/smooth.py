@@ -42,12 +42,13 @@ def smooth(subjects_dir, subject, x, y, z, hemi):
         # Fixed path
         ndl_file = os.path.join(subjects_dir, 'surf', input_ndl)
         ndl = np.loadtxt(ndl_file)
-        nb = np.zeros(len(x)) 
-        
-        # row is padded by zeros after nb indices are done, so finds column of last neighbor
+        nb = np.zeros(len(x))
+
+        # row is padded by -1 after nb indices are done (0 in files written by v2.0), so finds column of last neighbor
+        pad = -1 if (ndl < 0).any() else 0
         for i in range(len(x)):
             for j in range(len(ndl[0])):
-                if ndl[i, j] == 0 and ndl[i, j+1] == 0:
+                if ndl[i, j] == pad and ndl[i, j+1] == pad:
                     nb[i] = j-1
                     break
             
