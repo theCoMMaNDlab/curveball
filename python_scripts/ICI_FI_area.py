@@ -117,9 +117,9 @@ def ICI_FI_area(subjects_dir, subject, hemi):
     a_sulc = np.zeros(len(a))
     a_saddle = np.zeros(len(a))
     
-    t_gyr = np.zeros(len(t))
-    t_sulc = np.zeros(len(t))
-    t_saddle = np.zeros(len(t))
+    t_gyr = np.zeros(len(K))
+    t_sulc = np.zeros(len(K))
+    t_saddle = np.zeros(len(K))
     
     k1_gyr = np.zeros(len(k1))
     k2_gyr = np.zeros(len(k2))
@@ -135,7 +135,8 @@ def ICI_FI_area(subjects_dir, subject, hemi):
         if k1[i] < 0 and k2[i] < 0:
             K_gyr[i] = K[i]
             a_gyr[i] = a[i]
-            t_gyr[i] = t[i]
+            if i < len(t):
+                t_gyr[i] = t[i]
             k1_gyr[i] = k1[i]
             k2_gyr[i] = k2[i]
             
@@ -144,7 +145,8 @@ def ICI_FI_area(subjects_dir, subject, hemi):
         if k1[i] > 0 and k2[i] > 0:
             K_sulc[i] = K[i]
             a_sulc[i] = a[i]
-            t_sulc[i] = t[i]
+            if i < len(t):
+                t_sulc[i] = t[i]
             k1_sulc[i] = k1[i]
             k2_sulc[i] = k2[i]
     
@@ -153,7 +155,8 @@ def ICI_FI_area(subjects_dir, subject, hemi):
         if oppositeSigns(k1[i], k2[i]) == True:
             K_saddle[i] = K[i]
             a_saddle[i] = a[i]
-            t_saddle[i] = t[i]
+            if i < len(t):
+                t_saddle[i] = t[i]
             k1_saddle[i] = k1[i]
             k2_saddle[i] = k2[i]
     
