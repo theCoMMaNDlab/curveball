@@ -47,7 +47,7 @@ def smooth(subjects_dir, subject, x, y, z, hemi):
         # row is padded by -1 after nb indices are done (0 in files written by v2.0), so finds column of last neighbor
         pad = -1 if (ndl < 0).any() else 0
         for i in range(len(x)):
-            for j in range(len(ndl[0])):
+            for j in range(len(ndl[0]) - 1): # a ring that fills every column has no padding pair and stays unsmoothed
                 if ndl[i, j] == pad and ndl[i, j+1] == pad:
                     nb[i] = j-1
                     break
