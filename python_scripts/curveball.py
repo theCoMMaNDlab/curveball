@@ -3,7 +3,7 @@
 """
 Main script of the pipeline. Run this only. Brief instructions are as follows:
     
-mesh_pial_white: decimates and smoothens the pial and white triangular surface meshes
+mesh_pial_white: decimates and smoothens the pial and white triangular surface meshes (--recipe none keeps them at full resolution)
 mesh_alpha: alpha surface is generated and saved as .ply from the pial surface
 cort_thick: calculates the cortical thickness from smooth white and pial surface meshes, average thickness is taken.
 sulcal_depth: sulcal depth is calculated using the alpha surface
@@ -26,7 +26,7 @@ Read subjects line-by-line from the user-defined `subjects.txt` file (one subjec
 Each subject directory should exist under the `subjects_base_dir` (e.g., /path/to/your/subjects/<subject_id>/surf/ should contain input files like lh.pial.vtk).
 
 Usage:
-    python curveball.py [subject_dir] [--pial-only]
+    python curveball.py [subject_dir] [--pial-only] [--recipe {standard,none}] [--shrink-mm MM]
 """
 
 import sys
@@ -47,7 +47,7 @@ import smooth
 # import region_Brodmann
 import t_ratio
 
-def curveball(subject_dir=None, subject=None, surfaces=('pial', 'white')): # function name and optional inputs
+def curveball(subject_dir=None, subject=None, surfaces=('pial', 'white'), recipe='standard', shrink_mm=7.0): # function name and optional inputs
 
     # checks if there are inputs for subject path
     if subject_dir is None or subject is None:
@@ -72,14 +72,14 @@ def curveball(subject_dir=None, subject=None, surfaces=('pial', 'white')): # fun
                 continue # if there is no subject name then the rest of the block is not run and the next line is examined
             subject_dir = os.path.join(subjects_base_dir, subject) # concatenates base path with subject for full directory
             print(f"Fallback processing: subject_dir={subject_dir}, subject={subject}")
-            process_subject(subject_dir, subject, surfaces) # calls process_subject
+            process_subject(subject_dir, subject, surfaces, recipe, shrink_mm) # calls process_subject
                   
     # if there are inputs only run that one subject and path
     else:
         print(f"Using passed arguments: subject_dir={subject_dir}, subject={subject}")
-        process_subject(subject_dir, subject, surfaces)
+        process_subject(subject_dir, subject, surfaces, recipe, shrink_mm)
 
-def process_subject(subject_dir, subject, surfaces=('pial', 'white')):
+def process_subject(subject_dir, subject, surfaces=('pial', 'white'), recipe='standard', shrink_mm=7.0):
     # subject_dir is the full path to the subject's directory (e.g., /path/to/your/subjects_directory/Yale_0050551)
     # Assumes 'surf/' folder exists under subject_dir with input files like lh.pial.vtk, rh.white.vtk, etc.
 
@@ -90,16 +90,16 @@ def process_subject(subject_dir, subject, surfaces=('pial', 'white')):
         print(f"Processing: subject_dir={subject_dir}, subject={subject}, hemi={hemi}")
         try:
             # Step 1: Process pial and white meshes
-            mesh_pial_white.mesh_pial_white(subject_dir, subject, hemi)
+            mesh_pial_white.mesh_pial_white(subject_dir, subject, hemi, recipe)
             
-            # Step 2: Generate alpha surface
-            mesh_alpha.mesh_alpha(subject_dir, subject, hemi)
+            # Step 2: Generate alpha surface (from at most 40,000 pial vertices at full resolution)
+            mesh_alpha.mesh_alpha(subject_dir, subject, hemi, max_vertices=40000 if recipe == 'none' else None)
             
-            # Step 3: Calculate cortical thickness
-            cort_thick.cort_thick(subject_dir, subject, hemi)
+            # Step 3: Calculate cortical thickness (and paired thickness at full resolution)
+            cort_thick.cort_thick(subject_dir, subject, hemi, compute_paired=(recipe == 'none'))
             
             # Step 4: Calculate sulcal depth
-            sulcal_depth.sulcal_depth(subject_dir, subject, hemi)
+            sulcal_depth.sulcal_depth(subject_dir, subject, hemi, shrink_mm)
             
             for surf in surfaces:
                 # Step 5: Extract coordinates and connectivity
@@ -142,13 +142,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run Curveball on one subject, or on every subject listed in subjects_base_dir.")
     parser.add_argument("subject_dir", nargs="?", help="subject directory containing surf/ (omit to use the fallback list)")
     parser.add_argument("--pial-only", action="store_true", help="compute the surface metrics on the pial surface only, not on white")
+    parser.add_argument("--recipe", choices=("standard", "none"), default="standard",
+                        help="standard: decimate 60%% and smooth (default); none: no decimation or smoothing, with paired thickness")
+    parser.add_argument("--shrink-mm", type=float, default=7.0, help="shrink of the alpha surface for sulc.shrink, in mm (default 7)")
     args = parser.parse_args()
     surfaces = ('pial',) if args.pial_only else ('pial', 'white')
     if args.subject_dir:
         subject_dir = args.subject_dir
         subject = os.path.basename(subject_dir)
         print(f"Command-line argument detected: sys.argv={sys.argv}, subject_dir={subject_dir}, subject={subject}")
-        curveball(subject_dir, subject, surfaces)
+        curveball(subject_dir, subject, surfaces, args.recipe, args.shrink_mm)
     else:
         print("No command-line argument provided, using fallback")
-        curveball(surfaces=surfaces)
+        curveball(surfaces=surfaces, recipe=args.recipe, shrink_mm=args.shrink_mm)
