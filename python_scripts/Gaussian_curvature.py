@@ -76,7 +76,10 @@ def Gaussian_curvature(x, y, z, subjects_dir, subject, hemi):
             
             m = np.sqrt((x[ind1] - x[ind2])**2 + (y[ind1] - y[ind2])**2 + (z[ind1] - z[ind2])**2) # pythagorean theorem to find last triangle side length
             
-            theta[h, j-1] = np.arccos((k**2 + l**2 - m**2)/(2*k*l))
+            if 2*k*l == 0: # zero-length edge: the triangle adds no angle and no area
+                continue
+            cos_theta = (k**2 + l**2 - m**2)/(2*k*l)
+            theta[h, j-1] = np.arccos(max(-1.0, min(1.0, cos_theta))) # rounding can put a flat triangle just outside [-1, 1]
             param[h, j-1] = (k + l + m)/2 # half the perimeter (semi-perimeter)
             parea[h, j-1] = np.sqrt(param[h, j-1]*(param[h, j-1]-l)*(param[h, j-1]-k)*(param[h, j-1]-m))
     

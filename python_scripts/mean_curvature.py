@@ -76,13 +76,20 @@ def mean_curvature(x, y, z, subjects_dir, subject, hemi):
             q1_x_q2 = np.cross(q1, q2)
             q2_x_q3 = np.cross(q2, q3)
             
+            d1 = np.dot(q1_x_q2, q1_x_q2)
+            d2 = np.dot(q2_x_q3, q2_x_q3)
+            dq2 = np.dot(q2, q2)
+            if d1 == 0 or d2 == 0 or dq2 == 0: # collinear or zero-length edge: no dihedral angle
+                j = j + 1
+                continue
+            
             # normals
-            n1 = q1_x_q2 / np.sqrt(np.dot(q1_x_q2, q1_x_q2))
-            n2 = q2_x_q3 / np.sqrt(np.dot(q2_x_q3, q2_x_q3))
+            n1 = q1_x_q2 / np.sqrt(d1)
+            n2 = q2_x_q3 / np.sqrt(d2)
             n2 = -n2
             
             u1 = n2
-            u3 = q2 / (np.sqrt(np.dot(q2, q2)))
+            u3 = q2 / (np.sqrt(dq2))
             u2 = np.cross(u3, u1)
             
             cost = np.dot(n1, u1)
