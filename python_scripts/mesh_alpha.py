@@ -8,11 +8,16 @@ Parameters:
 Returns:
 -------
     Outputs {h}.alpha.ply and {h}.alpha.vtk alpha-mesh files. The output file format can be changed accordingly.
+
+With max_vertices set, a pial mesh with more vertices is decimated to about that many before the alpha
+shape is built. The alpha surface is a smooth wrap and does not need full resolution, and qhull can stop
+on near-coincident vertices of full-resolution surfaces. The pial mesh itself is not changed.
 """
 
-def mesh_alpha(subjects_dir, subject, hemi):
+def mesh_alpha(subjects_dir, subject, hemi, max_vertices=None):
     import open3d as o3d
     import os
+    import numpy as np
     import pyvista as pv
         
     # Get the point-cloud
@@ -21,8 +26,13 @@ def mesh_alpha(subjects_dir, subject, hemi):
     
     # Fixed path: Remove 'subject' since subjects_dir is the full path
     mesh_pial = os.path.join(subjects_dir, 'surf', pial_name)
+    pial_path = mesh_pial
     mesh_pial = o3d.io.read_triangle_mesh(mesh_pial)
     pial_points = mesh_pial.vertices 
+    
+    if max_vertices is not None and len(pial_points) > max_vertices:
+        decimated = pv.read(pial_path).triangulate().decimate(1 - max_vertices / len(pial_points))
+        pial_points = np.asarray(decimated.points, dtype=float)
     
     pcd = o3d.geometry.PointCloud() # creates pointcloud (what is that?)
     pcd.points = o3d.utility.Vector3dVector(pial_points) # assigns mesh vertices to pointcloud

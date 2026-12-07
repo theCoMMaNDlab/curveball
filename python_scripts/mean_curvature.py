@@ -1,23 +1,23 @@
 """
 Parameters:
 ---------
-   ndl: vertex neighbors from {h}.pial.neighbor.asc file
-   nb: number of neighbors from {h}.pial.neighbor.asc file
-   a: Surface area at each vertex read from {h}.pial.area.asc file
+   ndl: vertex neighbors from {h}.{s}.neighbor.asc file
+   nb: number of neighbors from {h}.{s}.neighbor.asc file
+   a: Surface area at each vertex read from {h}.{s}.area.asc file
    
 Returns:
 -------
-   {h}.pial.H.asc: Mean curvature (H) at each vertex saved to {h}.pial.H.asc file, the format of the file is:
+   {h}.{s}.H.asc: Mean curvature (H) at each vertex saved to {h}.{s}.H.asc file, the format of the file is:
    vertex# x-coord y-coord z-coord H
 """
 
-def mean_curvature(x, y, z, subjects_dir, subject, hemi):
+def mean_curvature(x, y, z, subjects_dir, subject, hemi, surf='pial'):
     import numpy as np
     import math
     import os
     
     # Read the neighbor text file
-    input_ndl = '{h}.pial.neighbor.asc'.format(h=hemi)
+    input_ndl = '{h}.{s}.neighbor.asc'.format(h=hemi, s=surf)
     # Fixed path
     ndl_file = os.path.join(subjects_dir, 'surf', input_ndl)
     ndl = np.loadtxt(ndl_file)
@@ -34,12 +34,12 @@ def mean_curvature(x, y, z, subjects_dir, subject, hemi):
     max_nb = int(max(nb))
     
     # Check for bad vertices due to bad connectivity of the mesh at that vertex
-    skip_vertex = np.array([])
+    skip_vertex = set()
     
     for i in range(len(ndl)):
         le = int(nb[i]-2)
         if ndl[i, le+1] != ndl[i, 1] or nb[i] <= 3:
-            skip_vertex = np.append(skip_vertex, i) 
+            skip_vertex.add(i)
     
     h_tri = np.zeros((len(x), max_nb))
 
@@ -76,13 +76,20 @@ def mean_curvature(x, y, z, subjects_dir, subject, hemi):
             q1_x_q2 = np.cross(q1, q2)
             q2_x_q3 = np.cross(q2, q3)
             
+            d1 = np.dot(q1_x_q2, q1_x_q2)
+            d2 = np.dot(q2_x_q3, q2_x_q3)
+            dq2 = np.dot(q2, q2)
+            if d1 == 0 or d2 == 0 or dq2 == 0: # collinear or zero-length edge: no dihedral angle
+                j = j + 1
+                continue
+            
             # normals
-            n1 = q1_x_q2 / np.sqrt(np.dot(q1_x_q2, q1_x_q2))
-            n2 = q2_x_q3 / np.sqrt(np.dot(q2_x_q3, q2_x_q3))
+            n1 = q1_x_q2 / np.sqrt(d1)
+            n2 = q2_x_q3 / np.sqrt(d2)
             n2 = -n2
             
             u1 = n2
-            u3 = q2 / (np.sqrt(np.dot(q2, q2)))
+            u3 = q2 / (np.sqrt(dq2))
             u2 = np.cross(u3, u1)
             
             cost = np.dot(n1, u1)
@@ -102,7 +109,7 @@ def mean_curvature(x, y, z, subjects_dir, subject, hemi):
         H_sum[i] = sum(h_tri[i, :])   
 
     # Read the area file
-    a_name = '{h}.pial.area.asc'.format(h=hemi)
+    a_name = '{h}.{s}.area.asc'.format(h=hemi, s=surf)
     # Fixed path
     a_name = os.path.join(subjects_dir, 'surf', a_name)
     a_sum = np.zeros(len(H_sum))
@@ -116,7 +123,7 @@ def mean_curvature(x, y, z, subjects_dir, subject, hemi):
 
     H = H_sum / 4 / (a_sum / 3)  # This is the final mean curvature
 
-    H_name = '{h}.pial.H.asc'.format(h=hemi)
+    H_name = '{h}.{s}.H.asc'.format(h=hemi, s=surf)
     # Fixed path
     H_name = os.path.join(subjects_dir, 'surf', H_name)
 

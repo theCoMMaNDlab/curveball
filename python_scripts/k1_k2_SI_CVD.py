@@ -2,23 +2,28 @@
 By: Cameron on 1/10/2024
 Parameters:
 ---------
-    H: Mean curvature at each vertex read from {h}.pial.H.asc file
-    K: Gaussian curvature at each vertex read from {h}.pial.K.asc file
+    H: Mean curvature at each vertex read from {h}.{s}.H.asc file
+    K: Gaussian curvature at each vertex read from {h}.{s}.K.asc file
 
 Returns:
 -------
-   k1: 1st principal curvature at each vertex saved to {h}.pial.k1.asc file
-   k2: 2nd principal curvature at each vertex saved to {h}.pial.k2.asc file
-   SI: Shape index at each vertex saved to {h}.pial.SI.asc file
-   CVD: Curvedness at each vertex saved to {h}.pial.cvd.asc file
+   k1: 1st principal curvature at each vertex saved to {h}.{s}.k1.asc file
+   k2: 2nd principal curvature at each vertex saved to {h}.{s}.k2.asc file
+   SI: Shape index at each vertex saved to {h}.{s}.SI.asc file
+   CVD: Curvedness at each vertex saved to {h}.{s}.cvd.asc file
+
+Sign convention: H, k1 and k2 are negative where the surface is convex (gyral crowns)
+and positive where it is concave (sulcal fundi). SI is the opposite: +1 for a cap, -1 for a cup.
+Where H^2 - K < 0 the square root term is set to 0, so k1 = k2 = H, and SI takes the
+limit of the formula there, -sign(H): +1 on a convex umbilic, -1 on a concave one.
 """
 
-def k1_k2_SI_CVD(x, y, z, subjects_dir, subject, hemi):
+def k1_k2_SI_CVD(x, y, z, subjects_dir, subject, hemi, surf='pial'):
     import numpy as np
     import os
 
-    H = '{h}.pial.H.asc'.format(h=hemi)
-    K = '{h}.pial.K.asc'.format(h=hemi)
+    H = '{h}.{s}.H.asc'.format(h=hemi, s=surf)
+    K = '{h}.{s}.K.asc'.format(h=hemi, s=surf)
     
     # Path is already correct: subjects_dir is the full path
     H = os.path.join(subjects_dir, 'surf', H)
@@ -69,16 +74,16 @@ def k1_k2_SI_CVD(x, y, z, subjects_dir, subject, hemi):
         # Calculate shape index
         denom_term = k1[i] - k2[i]
         if denom_term == 0: 
-            SI[i] = 0
+            SI[i] = -np.sign(h[i]) # umbilic (k1 == k2): the limit of the formula below, 0 only where H == 0
         else: 
             try: 
-                SI[i] = (2/np.pi) * np.arctan2((k1[i] + k2[i]), denom_term) # chnaged to arctan2 to consider quadrants
+                SI[i] = -(2/np.pi) * np.arctan2((k1[i] + k2[i]), denom_term) # convex (k1, k2 < 0) gives SI > 0
             except Warning: 
                 print(f'Warning: Calculating shape index from principal curvatures k1={k1[i]}, k2={k2[i]} for subject {subject}, hemi {hemi}')
                 
-    k1_name = '{h}.pial.k1.asc'.format(h=hemi)
-    k2_name = '{h}.pial.k2.asc'.format(h=hemi)
-    SI_name = '{h}.pial.SI.asc'.format(h=hemi)
+    k1_name = '{h}.{s}.k1.asc'.format(h=hemi, s=surf)
+    k2_name = '{h}.{s}.k2.asc'.format(h=hemi, s=surf)
+    SI_name = '{h}.{s}.SI.asc'.format(h=hemi, s=surf)
     
     k1_name = os.path.join(subjects_dir, 'surf', k1_name)
     k2_name = os.path.join(subjects_dir, 'surf', k2_name)
@@ -127,7 +132,7 @@ def k1_k2_SI_CVD(x, y, z, subjects_dir, subject, hemi):
     cvd = np.sqrt((k1 ** 2 + k2 ** 2) / 2)
 
     # Save cvd to .asc file
-    cvd_name = '{h}.pial.cvd.asc'.format(h=hemi)
+    cvd_name = '{h}.{s}.cvd.asc'.format(h=hemi, s=surf)
     cvd_name = os.path.join(subjects_dir, 'surf', cvd_name)
 
     indices = np.array(range(len(cvd)))

@@ -2,7 +2,7 @@ Curveball
 
 Pipeline for quantitative analysis of cortical surface meshes from Freesurfer ({h}.pial / {h}.white).
 
-Computes:
+Computes (on the pial and the white surface, or the pial surface only with --pial-only):
 - Cortical thickness
 - Sulcal depth (standard + shrunken alpha surface)
 - Mean & Gaussian curvature
@@ -33,6 +33,16 @@ Generalized & cleaned up
 - docstrings and comments
 
 See CHANGELOG.md for full details.
+
+Fixes in v2.1
+
+v2.0 gives the wrong shape index sign at most vertices of adult surfaces, and H, k1 and k2 the wrong sign wherever a one-ring ran clockwise. v2.1 builds every one-ring from the face winding and restores the shape index sign. It also fixes the centring of the shrunken sulcal depth and several crashes, including sulcal_depth.py under numpy 2. See CHANGELOG.md for what changes and what does not.
+
+Sign conventions (from v2.1)
+
+- H, k1, k2: negative on convex surface (gyral crowns), positive on concave surface (sulcal fundi)
+- SI: positive on convex surface, +1 cap, -1 cup
+- sulc.shrink: positive inside the shrunken alpha surface (sulcal), negative outside (gyral)
 
 Requirements
 
@@ -81,7 +91,17 @@ python curveball.py
 Or single subject:
 python curveball.py /your/base/folder/Subject001
 
+Pial surface only (as in v2.0, about half the run time):
+python curveball.py /your/base/folder/Subject001 --pial-only
+
+Full resolution, without decimation or smoothing (much slower; adds paired thickness):
+python curveball.py /your/base/folder/Subject001 --recipe none
+
+Other shrink for sulc.shrink (default 7 mm):
+python curveball.py /your/base/folder/Subject001 --shrink-mm 5
+
 Outputs go into each subject’s surf/ folder (.asc files for thickness, curvatures, sulc, ICI/FI, CVD, ratios, etc.).
+White-surface files are named {h}.white.*.asc; pial files keep their v2.0 names.
 
 Runtime Estimate
 ~20-25 minutes per hemisphere on a typical laptop (decimated ~40k vertex mesh).

@@ -4,19 +4,20 @@ For more information, the users are referred to Wang et al, 2021 (https://link.s
 
 Parameters:
 ---------
-    Surface measures: mean curvature from {h}.pial.H.asc and cortical thickness from {h}.thickness.asc files
+    Surface measures: mean curvature from {h}.{s}.H.asc and cortical thickness from {h}.thickness.asc (pial)
+    or {h}.white.thickness.asc files
 Returns:
 -------
-    Cortical thickness ratio: {h}.thickness.ratio.asc
+    Cortical thickness ratio: {h}.thickness.ratio.asc (pial) or {h}.white.thickness.ratio.asc
 """
 
-def t_ratio(subjects_dir, subject, hemi):
+def t_ratio(subjects_dir, subject, hemi, surf='pial'):
     import numpy as np
     import os
     
     # Define input file names
-    H = '{h}.pial.H.asc'.format(h=hemi)
-    t = '{h}.thickness.asc'.format(h=hemi)
+    H = '{h}.{s}.H.asc'.format(h=hemi, s=surf)
+    t = '{h}.thickness.asc'.format(h=hemi) if surf == 'pial' else '{h}.{s}.thickness.asc'.format(h=hemi, s=surf)
     
     # Fixed paths: Remove 'subject' since subjects_dir is the full path
     H = os.path.join(subjects_dir, 'surf', H)
@@ -60,15 +61,15 @@ def t_ratio(subjects_dir, subject, hemi):
         if h[i] < 0.0 and h[i] >= -0.5:
             sulcal_sum[i] = h[i]
     
-    t_gyral = np.zeros(len(t))
-    t_sulcal = np.zeros(len(t))
+    t_gyral = np.zeros(len(h))
+    t_sulcal = np.zeros(len(h))
     
-    for i in range(len(t)):
-        if gyral_sum[i] != 0:
+    for i in range(len(h)):
+        if gyral_sum[i] != 0 and i < len(t):
             t_gyral[i] = t[i]
             
-    for i in range(len(t)):
-        if sulcal_sum[i] != 0:
+    for i in range(len(h)):
+        if sulcal_sum[i] != 0 and i < len(t):
             t_sulcal[i] = t[i]
     
     n_g = np.count_nonzero(t_gyral)
@@ -87,18 +88,24 @@ def t_ratio(subjects_dir, subject, hemi):
     sulcal_sorted = np.sort(sulcal_sum) # ascending order
     
     for j in range(len(N_g)):
-        t_g = np.zeros(len(t))
-        t_s = np.zeros(len(t))
+        t_g = np.zeros(len(h))
+        t_s = np.zeros(len(h))
         
         gyral_reduced = gyral_sorted_rev[:int(N_g[j])] # slices based on N_g[i] (number of elements taken from vector)
         sulcal_reduced = sulcal_sorted[:int(N_s[j])]
         
+        if len(gyral_reduced) == 0 or len(sulcal_reduced) == 0: # coverage too small to hold one vertex, ratio stays 0
+            continue
+        
+        gyral_min = min(gyral_reduced)
+        sulcal_max = max(sulcal_reduced)
+        
         for k in range(len(gyral_sum)):
-            if gyral_sum[k] >= min(gyral_reduced):
+            if gyral_sum[k] >= gyral_min:
                 t_g[k] = t_gyral[k]
         
         for m in range(len(sulcal_sum)):
-            if sulcal_sum[m] <= max(sulcal_reduced):
+            if sulcal_sum[m] <= sulcal_max:
                 t_s[m] = t_sulcal[m]
         
         t_g = t_g[t_g != 0]
@@ -112,7 +119,8 @@ def t_ratio(subjects_dir, subject, hemi):
         ratio[j] = mean_t_g / mean_t_s if mean_t_s != 0 else 0
 
     # Fixed path
-    array_name = os.path.join(subjects_dir, 'surf', '{h}.thickness.ratio.asc'.format(h=hemi))
+    ratio_name = '{h}.thickness.ratio.asc'.format(h=hemi) if surf == 'pial' else '{h}.{s}.thickness.ratio.asc'.format(h=hemi, s=surf)
+    array_name = os.path.join(subjects_dir, 'surf', ratio_name)
     np.savetxt(array_name, ratio, fmt='%10.6f', delimiter=' ')
         
     return

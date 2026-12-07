@@ -1,22 +1,22 @@
 """
 Parameters:
 ----------
-   ndl: neighbours of each vertex, read from the {h}.pial.neighbor.asc file for each hemisphere
+   ndl: neighbours of each vertex, read from the {h}.{s}.neighbor.asc file for each hemisphere
    nb: max number of neighbor for each vertex
    
 Returns:
 -------
-   {h}.pial.area.asc: surface area associated with each vertex for each hemisphere
-   {h}.pial.K.asc: Gaussian curvature (K) at each vertex saved to an output file, the format of the file is:
+   {h}.{s}.area.asc: surface area associated with each vertex for each hemisphere
+   {h}.{s}.K.asc: Gaussian curvature (K) at each vertex saved to an output file, the format of the file is:
    vertex# x-coord y-coord z-coord K
 """
 
-def Gaussian_curvature(x, y, z, subjects_dir, subject, hemi):
+def Gaussian_curvature(x, y, z, subjects_dir, subject, hemi, surf='pial'):
     import numpy as np
     import os
     
     # Read the neighbor text file
-    input_ndl = '{h}.pial.neighbor.asc'.format(h=hemi)
+    input_ndl = '{h}.{s}.neighbor.asc'.format(h=hemi, s=surf)
     # Fixed path
     ndl_file = os.path.join(subjects_dir, 'surf', input_ndl)
     ndl = np.loadtxt(ndl_file)
@@ -32,17 +32,19 @@ def Gaussian_curvature(x, y, z, subjects_dir, subject, hemi):
     max_nb = int(max(nb)) # max neighbors
     
     # Check for bad vertices due to bad connectivity of the mesh at that vertex
-    skip_vertex = np.array([])
+    skip_vertex = set()
     
     for i in range(len(ndl)):
         le = int(nb[i]-2)
         if ndl[i, le+1] != ndl[i, 1] or nb[i] <= 3: # checks if loop is closed and if there are at least 3 vertices to make a triangle loop
-            skip_vertex = np.append(skip_vertex, i) 
+            skip_vertex.add(i)
     
     # Euclidean distance of each neighbor from the main vertex
     dist_from_vertex = np.zeros((len(x), max_nb))
     
     for i in range(len(ndl)): 
+        if i in skip_vertex: # no closed ring to measure
+            continue
         nd = ndl[i] # vertex of interest and neighbors indices
         le = int(nb[i]-2) # actual number of connected neighbors
         dist_from_vertex[i, 0] = i # save index to first column
@@ -74,7 +76,10 @@ def Gaussian_curvature(x, y, z, subjects_dir, subject, hemi):
             
             m = np.sqrt((x[ind1] - x[ind2])**2 + (y[ind1] - y[ind2])**2 + (z[ind1] - z[ind2])**2) # pythagorean theorem to find last triangle side length
             
-            theta[h, j-1] = np.arccos((k**2 + l**2 - m**2)/(2*k*l))
+            if 2*k*l == 0: # zero-length edge: the triangle adds no angle and no area
+                continue
+            cos_theta = (k**2 + l**2 - m**2)/(2*k*l)
+            theta[h, j-1] = np.arccos(max(-1.0, min(1.0, cos_theta))) # rounding can put a flat triangle just outside [-1, 1]
             param[h, j-1] = (k + l + m)/2 # half the perimeter (semi-perimeter)
             parea[h, j-1] = np.sqrt(param[h, j-1]*(param[h, j-1]-l)*(param[h, j-1]-k)*(param[h, j-1]-m))
     
@@ -99,8 +104,8 @@ def Gaussian_curvature(x, y, z, subjects_dir, subject, hemi):
             K[i] = 0
         
     # Save Gaussian curvature and area data - In Freesurfer curvature file format
-    K_name = '{h}.pial.K.asc'.format(h=hemi)
-    a_name = '{h}.pial.area.asc'.format(h=hemi)
+    K_name = '{h}.{s}.K.asc'.format(h=hemi, s=surf)
+    a_name = '{h}.{s}.area.asc'.format(h=hemi, s=surf)
     
     # Fixed paths
     K_name = os.path.join(subjects_dir, 'surf', K_name)
