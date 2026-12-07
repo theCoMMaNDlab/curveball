@@ -96,12 +96,15 @@ def t_ratio(subjects_dir, subject, hemi):
         if len(gyral_reduced) == 0 or len(sulcal_reduced) == 0: # coverage too small to hold one vertex, ratio stays 0
             continue
         
+        gyral_min = min(gyral_reduced)
+        sulcal_max = max(sulcal_reduced)
+        
         for k in range(len(gyral_sum)):
-            if gyral_sum[k] >= min(gyral_reduced):
+            if gyral_sum[k] >= gyral_min:
                 t_g[k] = t_gyral[k]
         
         for m in range(len(sulcal_sum)):
-            if sulcal_sum[m] <= max(sulcal_reduced):
+            if sulcal_sum[m] <= sulcal_max:
                 t_s[m] = t_sulcal[m]
         
         t_g = t_g[t_g != 0]
