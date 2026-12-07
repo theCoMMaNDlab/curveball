@@ -60,15 +60,15 @@ def t_ratio(subjects_dir, subject, hemi):
         if h[i] < 0.0 and h[i] >= -0.5:
             sulcal_sum[i] = h[i]
     
-    t_gyral = np.zeros(len(t))
-    t_sulcal = np.zeros(len(t))
+    t_gyral = np.zeros(len(h))
+    t_sulcal = np.zeros(len(h))
     
-    for i in range(len(t)):
-        if gyral_sum[i] != 0:
+    for i in range(len(h)):
+        if gyral_sum[i] != 0 and i < len(t):
             t_gyral[i] = t[i]
             
-    for i in range(len(t)):
-        if sulcal_sum[i] != 0:
+    for i in range(len(h)):
+        if sulcal_sum[i] != 0 and i < len(t):
             t_sulcal[i] = t[i]
     
     n_g = np.count_nonzero(t_gyral)
@@ -87,11 +87,14 @@ def t_ratio(subjects_dir, subject, hemi):
     sulcal_sorted = np.sort(sulcal_sum) # ascending order
     
     for j in range(len(N_g)):
-        t_g = np.zeros(len(t))
-        t_s = np.zeros(len(t))
+        t_g = np.zeros(len(h))
+        t_s = np.zeros(len(h))
         
         gyral_reduced = gyral_sorted_rev[:int(N_g[j])] # slices based on N_g[i] (number of elements taken from vector)
         sulcal_reduced = sulcal_sorted[:int(N_s[j])]
+        
+        if len(gyral_reduced) == 0 or len(sulcal_reduced) == 0: # coverage too small to hold one vertex, ratio stays 0
+            continue
         
         for k in range(len(gyral_sum)):
             if gyral_sum[k] >= min(gyral_reduced):
