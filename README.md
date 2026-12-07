@@ -34,6 +34,16 @@ Generalized & cleaned up
 
 See CHANGELOG.md for full details.
 
+Fixes in v2.1
+
+v2.0 gives the wrong shape index sign at most vertices of adult surfaces, and H, k1 and k2 the wrong sign wherever a one-ring ran clockwise. v2.1 builds every one-ring from the face winding and restores the shape index sign. It also fixes the centring of the shrunken sulcal depth and several crashes, including sulcal_depth.py under numpy 2. See CHANGELOG.md for what changes and what does not.
+
+Sign conventions (from v2.1)
+
+- H, k1, k2: negative on convex surface (gyral crowns), positive on concave surface (sulcal fundi)
+- SI: positive on convex surface, +1 cap, -1 cup
+- sulc.shrink: positive inside the shrunken alpha surface (sulcal), negative outside (gyral)
+
 Requirements
 
 - Python 3.6+
