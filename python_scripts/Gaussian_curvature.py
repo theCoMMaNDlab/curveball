@@ -43,6 +43,8 @@ def Gaussian_curvature(x, y, z, subjects_dir, subject, hemi):
     dist_from_vertex = np.zeros((len(x), max_nb))
     
     for i in range(len(ndl)): 
+        if i in skip_vertex: # no closed ring to measure
+            continue
         nd = ndl[i] # vertex of interest and neighbors indices
         le = int(nb[i]-2) # actual number of connected neighbors
         dist_from_vertex[i, 0] = i # save index to first column
