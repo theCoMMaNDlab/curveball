@@ -30,10 +30,6 @@ def mesh_pial_white(subjects_dir, subject, hemi):
     mesh_pial = pv.read(mesh_pial)
     mesh_white = pv.read(mesh_white)
     
-    # Save as .vtk for consistency with the workflow (resave, useless if no processing occurs)
-    mesh_pial.save(os.path.join(subjects_dir, 'surf', '{h}.pial.vtk'.format(h=hemi)))
-    mesh_white.save(os.path.join(subjects_dir, 'surf', '{h}.white.vtk'.format(h=hemi)))
-    
     # Proceed with decimation and smoothing (function used are specific to pv)
     target_reduction = 0.6 # remove 60% of original mesh
     mesh_dec_pial = mesh_pial.decimate(target_reduction)  # reduce complexity
