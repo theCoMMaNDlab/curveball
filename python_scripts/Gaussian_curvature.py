@@ -1,22 +1,22 @@
 """
 Parameters:
 ----------
-   ndl: neighbours of each vertex, read from the {h}.pial.neighbor.asc file for each hemisphere
+   ndl: neighbours of each vertex, read from the {h}.{s}.neighbor.asc file for each hemisphere
    nb: max number of neighbor for each vertex
    
 Returns:
 -------
-   {h}.pial.area.asc: surface area associated with each vertex for each hemisphere
-   {h}.pial.K.asc: Gaussian curvature (K) at each vertex saved to an output file, the format of the file is:
+   {h}.{s}.area.asc: surface area associated with each vertex for each hemisphere
+   {h}.{s}.K.asc: Gaussian curvature (K) at each vertex saved to an output file, the format of the file is:
    vertex# x-coord y-coord z-coord K
 """
 
-def Gaussian_curvature(x, y, z, subjects_dir, subject, hemi):
+def Gaussian_curvature(x, y, z, subjects_dir, subject, hemi, surf='pial'):
     import numpy as np
     import os
     
     # Read the neighbor text file
-    input_ndl = '{h}.pial.neighbor.asc'.format(h=hemi)
+    input_ndl = '{h}.{s}.neighbor.asc'.format(h=hemi, s=surf)
     # Fixed path
     ndl_file = os.path.join(subjects_dir, 'surf', input_ndl)
     ndl = np.loadtxt(ndl_file)
@@ -104,8 +104,8 @@ def Gaussian_curvature(x, y, z, subjects_dir, subject, hemi):
             K[i] = 0
         
     # Save Gaussian curvature and area data - In Freesurfer curvature file format
-    K_name = '{h}.pial.K.asc'.format(h=hemi)
-    a_name = '{h}.pial.area.asc'.format(h=hemi)
+    K_name = '{h}.{s}.K.asc'.format(h=hemi, s=surf)
+    a_name = '{h}.{s}.area.asc'.format(h=hemi, s=surf)
     
     # Fixed paths
     K_name = os.path.join(subjects_dir, 'surf', K_name)

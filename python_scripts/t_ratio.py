@@ -4,19 +4,20 @@ For more information, the users are referred to Wang et al, 2021 (https://link.s
 
 Parameters:
 ---------
-    Surface measures: mean curvature from {h}.pial.H.asc and cortical thickness from {h}.thickness.asc files
+    Surface measures: mean curvature from {h}.{s}.H.asc and cortical thickness from {h}.thickness.asc (pial)
+    or {h}.white.thickness.asc files
 Returns:
 -------
-    Cortical thickness ratio: {h}.thickness.ratio.asc
+    Cortical thickness ratio: {h}.thickness.ratio.asc (pial) or {h}.white.thickness.ratio.asc
 """
 
-def t_ratio(subjects_dir, subject, hemi):
+def t_ratio(subjects_dir, subject, hemi, surf='pial'):
     import numpy as np
     import os
     
     # Define input file names
-    H = '{h}.pial.H.asc'.format(h=hemi)
-    t = '{h}.thickness.asc'.format(h=hemi)
+    H = '{h}.{s}.H.asc'.format(h=hemi, s=surf)
+    t = '{h}.thickness.asc'.format(h=hemi) if surf == 'pial' else '{h}.{s}.thickness.asc'.format(h=hemi, s=surf)
     
     # Fixed paths: Remove 'subject' since subjects_dir is the full path
     H = os.path.join(subjects_dir, 'surf', H)
@@ -118,7 +119,8 @@ def t_ratio(subjects_dir, subject, hemi):
         ratio[j] = mean_t_g / mean_t_s if mean_t_s != 0 else 0
 
     # Fixed path
-    array_name = os.path.join(subjects_dir, 'surf', '{h}.thickness.ratio.asc'.format(h=hemi))
+    ratio_name = '{h}.thickness.ratio.asc'.format(h=hemi) if surf == 'pial' else '{h}.{s}.thickness.ratio.asc'.format(h=hemi, s=surf)
+    array_name = os.path.join(subjects_dir, 'surf', ratio_name)
     np.savetxt(array_name, ratio, fmt='%10.6f', delimiter=' ')
         
     return

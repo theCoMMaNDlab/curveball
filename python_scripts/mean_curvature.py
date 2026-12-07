@@ -1,23 +1,23 @@
 """
 Parameters:
 ---------
-   ndl: vertex neighbors from {h}.pial.neighbor.asc file
-   nb: number of neighbors from {h}.pial.neighbor.asc file
-   a: Surface area at each vertex read from {h}.pial.area.asc file
+   ndl: vertex neighbors from {h}.{s}.neighbor.asc file
+   nb: number of neighbors from {h}.{s}.neighbor.asc file
+   a: Surface area at each vertex read from {h}.{s}.area.asc file
    
 Returns:
 -------
-   {h}.pial.H.asc: Mean curvature (H) at each vertex saved to {h}.pial.H.asc file, the format of the file is:
+   {h}.{s}.H.asc: Mean curvature (H) at each vertex saved to {h}.{s}.H.asc file, the format of the file is:
    vertex# x-coord y-coord z-coord H
 """
 
-def mean_curvature(x, y, z, subjects_dir, subject, hemi):
+def mean_curvature(x, y, z, subjects_dir, subject, hemi, surf='pial'):
     import numpy as np
     import math
     import os
     
     # Read the neighbor text file
-    input_ndl = '{h}.pial.neighbor.asc'.format(h=hemi)
+    input_ndl = '{h}.{s}.neighbor.asc'.format(h=hemi, s=surf)
     # Fixed path
     ndl_file = os.path.join(subjects_dir, 'surf', input_ndl)
     ndl = np.loadtxt(ndl_file)
@@ -109,7 +109,7 @@ def mean_curvature(x, y, z, subjects_dir, subject, hemi):
         H_sum[i] = sum(h_tri[i, :])   
 
     # Read the area file
-    a_name = '{h}.pial.area.asc'.format(h=hemi)
+    a_name = '{h}.{s}.area.asc'.format(h=hemi, s=surf)
     # Fixed path
     a_name = os.path.join(subjects_dir, 'surf', a_name)
     a_sum = np.zeros(len(H_sum))
@@ -123,7 +123,7 @@ def mean_curvature(x, y, z, subjects_dir, subject, hemi):
 
     H = H_sum / 4 / (a_sum / 3)  # This is the final mean curvature
 
-    H_name = '{h}.pial.H.asc'.format(h=hemi)
+    H_name = '{h}.{s}.H.asc'.format(h=hemi, s=surf)
     # Fixed path
     H_name = os.path.join(subjects_dir, 'surf', H_name)
 

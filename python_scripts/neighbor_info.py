@@ -4,7 +4,7 @@ Find the neighbors of each vertex of the surface mesh and outputs to a text file
 Parameters:
 ---------
      a,b,c,x,y,z: Outputs from the coord_nodes.py file
-     subjects_dir, subject, hemi: These are defined in the curveball.py file
+     subjects_dir, subject, hemi, surf: These are defined in the curveball.py file
      
 Returns:
 -------
@@ -12,7 +12,7 @@ Returns:
          Row length is equal to the total number of vertices.
          Column length is arbitrary (here it is assigned as 35) but must be higher
          than the maximum number of neighbor that any vertex might have.
-         The data is saved to {h}.pial.neighbor.asc file for each hemisphere
+         The data is saved to {h}.{s}.neighbor.asc file for each hemisphere and surface
 
          Each row holds the vertex, its one-ring, then the first two ring vertices again,
          padded with -1. Every ring runs counter-clockwise about the outward normal: it
@@ -25,7 +25,7 @@ Returns:
     max_nb: Maximum number of neighbors that a vertex has in the mesh 
 """
 
-def neighbor_info(a, b, c, x, y, z, subjects_dir, subject, hemi):
+def neighbor_info(a, b, c, x, y, z, subjects_dir, subject, hemi, surf='pial'):
     import numpy as np
     import os
     
@@ -36,7 +36,7 @@ def neighbor_info(a, b, c, x, y, z, subjects_dir, subject, hemi):
     num_vertices = len(x)
     verts = np.column_stack([x, y, z]).astype(float)
     faces = np.column_stack([a, b, c]).astype(np.int64)
-    surface = os.path.join(subjects_dir, 'surf', '{h}.pial.asc'.format(h=hemi))
+    surface = os.path.join(subjects_dir, 'surf', '{h}.{s}.asc'.format(h=hemi, s=surf))
 
     # On a consistently wound surface no directed edge appears in two triangles
     directed = np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]])
@@ -93,7 +93,7 @@ def neighbor_info(a, b, c, x, y, z, subjects_dir, subject, hemi):
         print(f"  [neighbor_info] {surface}: {n_pinch} non-manifold vertices whose one-ring "
               f"covers only part of their triangles")
 
-    connectivity = '{h}.pial.neighbor.asc'.format(h=hemi)
+    connectivity = '{h}.{s}.neighbor.asc'.format(h=hemi, s=surf)
     save_file = os.path.join(subjects_dir, 'surf', connectivity)
     np.savetxt(save_file, ndl, fmt='%-4d', delimiter=' ')
 

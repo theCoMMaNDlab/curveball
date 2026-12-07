@@ -6,11 +6,11 @@ and the sum of area of triangles meeting at each vertex.
 
 Parameters:
 ----------
-a: vertex-wise surface read from the {h}.pial.area.asc file
-K: Gaussian curvature at each vertex read from the {h}.pial.K.asc file
-k1: 1st principal curvature at each vertex read from the {h}.pial.k1.asc file
-k2: 2nd principal curvature at each vertex read from the {h}.pial.k2.asc file
-t: cortical thickness at each vertex read from the {h}.thickness.asc file
+a: vertex-wise surface read from the {h}.{s}.area.asc file
+K: Gaussian curvature at each vertex read from the {h}.{s}.K.asc file
+k1: 1st principal curvature at each vertex read from the {h}.{s}.k1.asc file
+k2: 2nd principal curvature at each vertex read from the {h}.{s}.k2.asc file
+t: cortical thickness at each vertex read from the {h}.thickness.asc (pial) or {h}.white.thickness.asc file
 
 Returns:
 -------
@@ -19,22 +19,22 @@ FI: (Total) folding index for convex, concave, and saddle points
 t: Mean cortical thickness for convex, concave, and saddle points
 a: Total surface area for convex, concave, and saddle points
 
-These are all saved in {h}.pial.ICI.FI.asc file for each hemisphere.
+These are all saved in {h}.{s}.ICI.FI.asc file for each hemisphere and surface.
 """
 
 def oppositeSigns(x, y): 
     return ((x * y) < 0)
 
-def ICI_FI_area(subjects_dir, subject, hemi):
+def ICI_FI_area(subjects_dir, subject, hemi, surf='pial'):
     import numpy as np
     import os
 
     # Define input file names
-    a = '{h}.pial.area.asc'.format(h=hemi)
-    K = '{h}.pial.K.asc'.format(h=hemi)
-    k1 = '{h}.pial.k1.asc'.format(h=hemi)
-    k2 = '{h}.pial.k2.asc'.format(h=hemi)
-    t = '{h}.thickness.asc'.format(h=hemi)
+    a = '{h}.{s}.area.asc'.format(h=hemi, s=surf)
+    K = '{h}.{s}.K.asc'.format(h=hemi, s=surf)
+    k1 = '{h}.{s}.k1.asc'.format(h=hemi, s=surf)
+    k2 = '{h}.{s}.k2.asc'.format(h=hemi, s=surf)
+    t = '{h}.thickness.asc'.format(h=hemi) if surf == 'pial' else '{h}.{s}.thickness.asc'.format(h=hemi, s=surf)
     
     # Fixed paths: Remove 'subject' since subjects_dir is the full path
     a = os.path.join(subjects_dir, 'surf', a)
@@ -205,7 +205,7 @@ def ICI_FI_area(subjects_dir, subject, hemi):
     names = [('ICI_gyr', 'ICI_sulc', 'ICI_saddle', 'FI_gyr', 'FI_sulc', 'FI_saddle', 't_gyr', 't_sulc', 't_saddle', 'a_gyr', 'a_sulc', 'a_saddle')]
     results = [(ICI_gyr, ICI_sulc, ICI_saddle, FI_gyr, FI_sulc, FI_saddle, t_gyr, t_sulc, t_saddle, a_gyr, a_sulc, a_saddle)]
     
-    ICI_FI_name = '{h}.pial.ICI.FI.asc'.format(h=hemi)
+    ICI_FI_name = '{h}.{s}.ICI.FI.asc'.format(h=hemi, s=surf)
     # Fixed path
     ICI_FI_name = os.path.join(subjects_dir, 'surf', ICI_FI_name)
     

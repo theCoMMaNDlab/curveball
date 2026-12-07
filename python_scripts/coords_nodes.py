@@ -3,7 +3,7 @@
 
 Title: Mesh connectivity and vertex coordinates
 
-First, the code reads the input mesh file (lh.pial.asc), and 
+First, the code reads the input mesh file (lh.pial.asc or lh.white.asc), and 
 the coordinates of the vertices, vertex ID, and connectivity of the mesh is obtained.
 
 Current working directory must be set to the subjects directory.
@@ -11,7 +11,7 @@ Input mesh file can be .asc or .txt file format.
 
 Parameters
 ----------
-subjects directory, subject name, hemi (should be defined in curveball.py)
+subjects directory, subject name, hemi, surf (pial or white; should be defined in curveball.py)
 
 Returns: 
 --------
@@ -33,11 +33,11 @@ Input mesh file format (the format is the same with Freesurfer ?h.pial/white fil
     
 """
 
-def coords_nodes(subjects_dir, subject, hemi):
+def coords_nodes(subjects_dir, subject, hemi, surf='pial'):
     import numpy as np
     import os
         
-    input_mesh = '{h}.pial.asc'.format(h=hemi)
+    input_mesh = '{h}.{s}.asc'.format(h=hemi, s=surf)
     m_filename = os.path.join(subjects_dir, 'surf', input_mesh)  # Fixed path
     
     with open(m_filename, 'r') as coord_file:
