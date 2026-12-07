@@ -8,7 +8,7 @@ calculate the cortical thickness for each hemisphere.
 
 Returns: 
 --------
-{h}.thickness.asc for each hemisphere
+{h}.thickness.asc (at the pial vertices) and {h}.white.thickness.asc (at the white vertices) for each hemisphere
 """
 
 def cort_thick(subjects_dir, subject, hemi):
@@ -38,30 +38,34 @@ def cort_thick(subjects_dir, subject, hemi):
     tree2 = KDTree(pial_points)
     t2, idx2 = tree2.query(white_points)
     
-    # Cortical thickness for pial surface, for white surface calculations use the formula below!
+    # Cortical thickness for pial surface
     t_ave = np.zeros(len(t1))
     for i in range(len(t1)):
         # average distance between nearest pial and white point for each white point index
         t_ave[i] = (t1[i] + t2[idx1[i]])/2
     
-    # # Cortical thickness for white surface
-    # t_ave = np.zeros(len(t2))
-    # for i in range(len(t2)):
-    #     t_ave[i] = (t2[i] + t1[idx2[i]])/2
+    # Cortical thickness for white surface
+    t_ave_white = np.zeros(len(t2))
+    for i in range(len(t2)):
+        t_ave_white[i] = (t2[i] + t1[idx2[i]])/2
     
-    # Fixed path
-    thick = os.path.join(subjects_dir, 'surf', '{h}.thickness.asc'.format(h=hemi))
+    outputs = [('{h}.thickness.asc', mesh_pial.points, t_ave),
+               ('{h}.white.thickness.asc', mesh_white.points, t_ave_white)]
     
-    indices = np.array(range(len(t_ave)))
-    columns = np.column_stack([mesh_pial.points, t_ave])
-    
-    np.savetxt(thick, indices, fmt='%03d', delimiter=' ') 
-    
-    with open(thick, 'r') as f:
-        lines = f.read().splitlines()
-    with open(thick, 'w') as f: 
-        for i in range(len(columns)):
-            f.write('\n'.join([lines[i] + ' ' + '%10.6f' % (columns[i, 0]) + ' ' + '%10.6f' % (columns[i, 1])
-                             + ' ' + '%10.6f' % (columns[i, 2]) + ' ' + '%10.6f' % (columns[i, 3])]) + '\n') 
+    for name, points, values in outputs:
+        # Fixed path
+        thick = os.path.join(subjects_dir, 'surf', name.format(h=hemi))
+        
+        indices = np.array(range(len(values)))
+        columns = np.column_stack([points, values])
+        
+        np.savetxt(thick, indices, fmt='%03d', delimiter=' ') 
+        
+        with open(thick, 'r') as f:
+            lines = f.read().splitlines()
+        with open(thick, 'w') as f: 
+            for i in range(len(columns)):
+                f.write('\n'.join([lines[i] + ' ' + '%10.6f' % (columns[i, 0]) + ' ' + '%10.6f' % (columns[i, 1])
+                                 + ' ' + '%10.6f' % (columns[i, 2]) + ' ' + '%10.6f' % (columns[i, 3])]) + '\n') 
 
     return
