@@ -15,9 +15,14 @@ Therefore, open the mesh file using pyvista (with the .vtk extension). Use decim
 Then save with the extension .ply. 
 Open using o3d for smoothing the mesh with Laplacian and Taubin smoothing algorithms. 
 Finally save the coordinates and the connectivity to a text file that is readable by Freesurfer and SurfIce.
+
+recipe='standard' decimates by 60% and applies 7 Laplacian smoothing iterations (the v2.0 recipe).
+recipe='none' skips decimation and smoothing, so the metrics are computed on the full-resolution
+surfaces, after the same open3d clean-up. It is much slower. The pial and white surfaces keep
+FreeSurfer's shared vertex indexing unless the clean-up removes vertices.
 """
 
-def mesh_pial_white(subjects_dir, subject, hemi):
+def mesh_pial_white(subjects_dir, subject, hemi, recipe='standard'):
     import open3d as o3d # used to smooth mesh
     import pyvista as pv # needed to open vtk file
     import os
@@ -27,16 +32,23 @@ def mesh_pial_white(subjects_dir, subject, hemi):
     mesh_pial = os.path.join(subjects_dir, 'surf', '{h}.pial.vtk'.format(h=hemi))
     mesh_white = os.path.join(subjects_dir, 'surf', '{h}.white.vtk'.format(h=hemi))
     
+    if recipe not in ('standard', 'none'):
+        raise ValueError(f"recipe must be 'standard' or 'none', got {recipe!r}")
+    
     mesh_pial = pv.read(mesh_pial)
     mesh_white = pv.read(mesh_white)
     
-    # Proceed with decimation and smoothing (function used are specific to pv)
-    target_reduction = 0.6 # remove 60% of original mesh
-    mesh_dec_pial = mesh_pial.decimate(target_reduction)  # reduce complexity
-    mesh_dec_white = mesh_white.decimate(target_reduction)
-    
-    mesh_smooth_pial = mesh_dec_pial.triangulate().clean().smooth(n_iter=7) # enhance quality (make polygons triangles, remove unused points, laplacian smoothing with iterations)
-    mesh_smooth_white = mesh_dec_white.triangulate().clean().smooth(n_iter=7)
+    if recipe == 'none':
+        mesh_smooth_pial = mesh_pial
+        mesh_smooth_white = mesh_white
+    else:
+        # Proceed with decimation and smoothing (function used are specific to pv)
+        target_reduction = 0.6 # remove 60% of original mesh
+        mesh_dec_pial = mesh_pial.decimate(target_reduction)  # reduce complexity
+        mesh_dec_white = mesh_white.decimate(target_reduction)
+        
+        mesh_smooth_pial = mesh_dec_pial.triangulate().clean().smooth(n_iter=7) # enhance quality (make polygons triangles, remove unused points, laplacian smoothing with iterations)
+        mesh_smooth_white = mesh_dec_white.triangulate().clean().smooth(n_iter=7)
     
     # Save in ply format (to be opened with open3d)
     mesh_smooth_pial.save(os.path.join(subjects_dir, 'surf', '{h}.pial.ply'.format(h=hemi)))
