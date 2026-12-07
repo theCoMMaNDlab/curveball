@@ -94,6 +94,12 @@ python curveball.py /your/base/folder/Subject001
 Pial surface only (as in v2.0, about half the run time):
 python curveball.py /your/base/folder/Subject001 --pial-only
 
+Full resolution, without decimation or smoothing (much slower; adds paired thickness):
+python curveball.py /your/base/folder/Subject001 --recipe none
+
+Other shrink for sulc.shrink (default 7 mm):
+python curveball.py /your/base/folder/Subject001 --shrink-mm 5
+
 Outputs go into each subject’s surf/ folder (.asc files for thickness, curvatures, sulc, ICI/FI, CVD, ratios, etc.).
 White-surface files are named {h}.white.*.asc; pial files keep their v2.0 names.
 

@@ -77,6 +77,13 @@ On the template, among the 10% of vertices closest to the alpha surface (gyral c
 - The pial files keep their names and their values. Smoothing still runs on pial thickness only ({h}.thickness.w2.asc).
 - The surface metric stages take about twice as long. `--pial-only` runs them on the pial surface only, as v2.0 did.
 
+### New options
+
+- `--recipe none` skips decimation and smoothing, so every metric is computed on the full-resolution surfaces after the open3d clean-up. `--recipe standard`, the default, is the v2.0 recipe and gives the same output as before.
+- With `--recipe none`, cort_thick.py also writes paired thickness, {h}.pial.thickness.paired.asc and {h}.white.thickness.paired.asc: the distance between the pial and white vertices of the same index. FreeSurfer's pial and white surfaces share vertex indexing, and decimation destroys it, so paired thickness is only offered here. It is written only when the two surfaces have the same number of vertices and at least 5% of pial vertices have the same-index white vertex as their nearest white vertex; otherwise it is skipped with a message.
+- With `--recipe none`, the alpha surface is built from a copy of the pial surface decimated to at most 40,000 vertices. qhull, which builds the alpha shape, can stop with error QH6271 on near-coincident vertices of full-resolution surfaces; the alpha surface is a smooth wrap and does not need full resolution. Depth is still measured at every full-resolution pial vertex. Under the standard recipe the alpha surface is built as in v2.0. On the cvs_avg35 template at full resolution, where the alpha shape also runs without the cap (in 4 s), the cap changes {h}.sulc.asc by 0.05 mm at the median vertex (2.0 mm at most) and {h}.sulc.shrink.asc by 1.0 mm at the median vertex, and the sign of {h}.sulc.shrink.asc at 7.0% of vertices.
+- `--shrink-mm` sets how far the alpha surface is shrunk for {h}.sulc.shrink.asc (7 mm by default, as before). The 7 mm value was chosen for adult brains.
+
 ## v2.0 - Curvedness addition and Major Optimization - June 2026
 
 This release delivers two improvements: a dramatic speedup of the slowest script in the pipeline (`neighbor_info.py`) and the addition of curvedness (CVD) computation. Minor fixes improve portability, robustness, and clarity for new users.
