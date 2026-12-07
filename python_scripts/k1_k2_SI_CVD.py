@@ -14,6 +14,8 @@ Returns:
 
 Sign convention: H, k1 and k2 are negative where the surface is convex (gyral crowns)
 and positive where it is concave (sulcal fundi). SI is the opposite: +1 for a cap, -1 for a cup.
+Where H^2 - K < 0 the square root term is set to 0, so k1 = k2 = H, and SI takes the
+limit of the formula there, -sign(H): +1 on a convex umbilic, -1 on a concave one.
 """
 
 def k1_k2_SI_CVD(x, y, z, subjects_dir, subject, hemi):
@@ -72,7 +74,7 @@ def k1_k2_SI_CVD(x, y, z, subjects_dir, subject, hemi):
         # Calculate shape index
         denom_term = k1[i] - k2[i]
         if denom_term == 0: 
-            SI[i] = 0
+            SI[i] = -np.sign(h[i]) # umbilic (k1 == k2): the limit of the formula below, 0 only where H == 0
         else: 
             try: 
                 SI[i] = -(2/np.pi) * np.arctan2((k1[i] + k2[i]), denom_term) # convex (k1, k2 < 0) gives SI > 0
